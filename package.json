@@ -1,0 +1,49 @@
+{
+	"name": "quivad",
+	"version": "0.0.1",
+	"description": "Net short positions disclosed to nineteen market regulators, since 2010. Official zero-dependency client for the QuiVad API.",
+	"keywords": [
+		"short-selling",
+		"short-interest",
+		"regulator",
+		"amf",
+		"finra",
+		"esma",
+		"positions",
+		"open-data",
+		"finance"
+	],
+	"homepage": "https://github.com/quivad/api#readme",
+	"bugs": {
+		"url": "https://github.com/quivad/api/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/quivad/api.git"
+	},
+	"license": "MIT",
+	"author": "Florian Mousseau",
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./index.d.ts",
+			"default": "./index.js"
+		}
+	},
+	"main": "./index.js",
+	"types": "./index.d.ts",
+	"files": [
+		"index.js",
+		"index.d.ts",
+		"openapi.json",
+		"README.md",
+		"LICENSE"
+	],
+	"engines": {
+		"node": ">=18"
+	},
+	"sideEffects": false,
+	"scripts": {
+		"test": "node --test test/*.test.js"
+	}
+}
