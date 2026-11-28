@@ -2,22 +2,21 @@
 
 **Net short positions disclosed to nineteen market regulators, since 2010.**
 
-Net short positions as disclosed to the nineteen market regulators that publish
-them - France, Belgium, Netherlands, Germany, Austria, Spain, Italy, Poland,
-the United Kingdom, Sweden, Norway, Ireland, Denmark, Finland, Greece,
-Luxembourg, plus Japan, Australia and the United States.
+The nineteen regulators are those of France, Belgium, Netherlands, Germany,
+Austria, Spain, Italy, Poland, the United Kingdom, Sweden, Norway, Ireland,
+Denmark, Finland, Greece and Luxembourg, plus Japan, Australia and the United
+States.
 
-The asset is the history: positions go back to 2010 for the oldest regimes, and
-a regulator publishes what is open today and drops the rest.
+A regulator publishes the positions open today and drops the rest. This API
+keeps them, back to 2010 for the oldest regimes.
 
-No API key, no account, no quota to apply for. Every figure here was published
-by a public source; whoever republishes it should say so, and every answer
+Anyone can call the API without a key or an account. Every figure here comes
+from a public source, so republish it with that source named. Every answer
 carries the sentence to do it with.
 
-- **The API**: `https://www.quivad.com`
-- **Human documentation**: https://www.quivad.com/api
-- **The contract**: [`openapi.json`](openapi.json), also served live at `https://www.quivad.com/api/openapi.json`
-- **The site**: https://www.quivad.com
+The API lives on the site, `https://www.quivad.com`. Its documentation for humans is at
+https://www.quivad.com/api. The contract is [`openapi.json`](openapi.json), also served
+live at `https://www.quivad.com/api/openapi.json`.
 
 ## Install
 
@@ -31,9 +30,9 @@ import { moves, company, positions, ApiError } from 'quivad';
 // What moved, and what the drift rules held back rather than serve wrong.
 ```
 
-Zero dependencies, ESM, Node 18 or newer. The client is a thin layer: it builds
-the addresses, reads refusals as problem documents, and follows pages. Nothing
-stops you from calling the API with `curl`.
+The client has no dependency, ships as ESM and runs on Node 18 or newer. It only
+builds the addresses, reads refusals as problem documents and follows pages, so
+`curl` works just as well.
 
 ## Endpoints
 
@@ -47,44 +46,43 @@ stops you from calling the API with `curl`.
 | `GET /api/openapi.json` | The contract, generated from the constants the code serves |
 | `GET /api` | The human documentation, in five languages |
 
-## The conventions, which are the same across the fleet
+## Conventions shared by the three APIs
 
-This API answers by the same convention as its two siblings
-([auregistre](https://github.com/auregistre/api),
-[titelia](https://github.com/titelia/api),
-[quivad](https://github.com/quivad/api)). What holds for one holds for the three.
+[auregistre](https://github.com/auregistre/api),
+[titelia](https://github.com/titelia/api) and
+[quivad](https://github.com/quivad/api) answer by the same rules.
 
-- **No version in the address, and none in the body.** The promise that replaces
-  it is written in `x-stability` of the contract: a field may be **added**, none
-  is removed or renamed under a caller, and an address does not move.
+- **No version in the address, and none in the body.** The contract states the
+  promise that replaces it, in `x-stability`. A field may be added, but none is
+  removed or renamed under a caller, and an address does not move.
 - **Refusals are RFC 9457 problem documents**, served as
-  `application/problem+json`. `type` is a documentation anchor that opens in a
-  browser; `title`, `status` and `detail` say the rest. An error is never an
-  HTML page - a program that calls `.json()` on one gets a parse error and goes
-  looking for the fault in the wrong place.
+  `application/problem+json`. `type` points at the documentation of the
+  refusal and opens in a browser. `title`, `status` and `detail` carry the rest.
+  An error is never an HTML page, because a program that calls `.json()` on one
+  gets a parse error and looks for the fault in the wrong place.
 - **Long collections are cut by `limit` and `offset`**, never silently. The
-  `page` block carries `total`, `more`, and the absolute address of the next
-  and previous pages; the same two links travel in the `Link` header. An
+  `page` block carries `total`, `more`, and the absolute addresses of the next
+  and previous pages. The `Link` header carries the same two links. An
   unreadable parameter falls back to the default rather than refusing, and an
   offset past the end is an empty list, not an error.
 - **Every address in an answer is absolute.** A response stored on somebody's
   disk has to say which host it came from.
-- **`source` and `served_by` answer two different questions**: who PRODUCED
-  the figures, and who ANSWERED. Confusing them is how a republished figure gets
-  credited to the wrong party.
-- **Every answer carries a weak `ETag`** and honours `If-None-Match`: hand it
-  back and get a `304` with no body.
-- **Discovery links on every answer** (RFC 8631): `service-desc` points at the
-  contract, `service-doc` at the human documentation. One answer in hand is
-  enough to find the whole specification.
+- **`source` names who produced the figures, and `served_by` who answered.**
+  Confusing the two is how a republished figure gets credited to the wrong
+  party.
+- **Every answer carries a weak `ETag`** and honours `If-None-Match`. Send it
+  back and the answer is a `304` with no body.
+- **Every answer carries discovery links** (RFC 8631). `service-desc` points at
+  the contract and `service-doc` at the human documentation, so one answer in
+  hand is enough to find the whole specification.
 - **Rate limited by address**, on `/api` only, and a cached answer does not
-  count. A `429` carries `retry-after` and says how long to wait in the body.
+  count. A `429` carries `retry-after` and says in the body how long to wait.
 
 ## What the data does not say
 
 - **A position is the most recent declaration of a fund, never a sum.** A fund
   redeclares at every move, and several regulators leave the end date empty on
-  all of those lines: adding them up gave 3 242% of one company's capital.
+  all of those lines. Adding them up gave 3 242% of one company's capital.
 - **A market the drift rules flag is held back**, and named in `held_back`. A
   truncated register shows every fund as having left.
 - **Japan, Australia and the United States are not under EU regulation
@@ -93,12 +91,13 @@ This API answers by the same convention as its two siblings
 - **FINRA counts SHARES**, where every European register counts a share of
   capital. The unit travels with every figure and the two are never added.
 - **The United Kingdom stopped naming position holders on 13 July 2026**
-  (FCA PS26/5). Those rows say so: `holder` is null and `aggregated` is true.
+  (FCA PS26/5). On those rows, `holder` is null and `aggregated` is true.
 
 ## Examples
 
-Runnable, in [`examples/`](examples): [`curl.sh`](examples/curl.sh),
-[`node.mjs`](examples/node.mjs), [`python.py`](examples/python.py).
+Runnable examples are in [`examples/`](examples), in three languages
+([`curl.sh`](examples/curl.sh), [`node.mjs`](examples/node.mjs),
+[`python.py`](examples/python.py)).
 
 ## Licence
 
@@ -109,7 +108,7 @@ when you republish it - every answer carries the sentence to do it with.
 
 ## Reporting something wrong
 
-A wrong line is worth an issue: <https://github.com/quivad/api/issues>.
-Name the address you called and what you expected; the answer carries
-`served_by`, which is what says the figure came from here rather than from the
+Report a wrong line as an issue at <https://github.com/quivad/api/issues>.
+Name the address you called and what you expected. Quote the `served_by` field
+of the answer, which shows whether the figure came from here or from the
 register itself.
